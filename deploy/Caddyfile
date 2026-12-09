@@ -1,0 +1,6 @@
+:8080 {
+    root * /srv/bart-map
+    encode gzip zstd
+    header Cache-Control "no-cache"
+    file_server
+}

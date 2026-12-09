@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Browser modules use native ES modules and Node's built-in test runner; no npm dependencies."
+}
