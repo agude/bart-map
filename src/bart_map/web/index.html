@@ -21,13 +21,14 @@
   <div class="bf-time-controls"><label>Departure time (Pacific)<input id="departure-time" type="datetime-local" disabled></label><button id="now" type="button" disabled>Now</button><span id="clock-mode">Following the clock</span></div>
   <div class="bf-explanation" aria-live="polite"><strong id="selected-train">Choose a departure</strong><span>Map numbers = minutes after boarding · † includes transfers · initial wait excluded · — no trip within 6 hours</span></div>
   <main class="bf-map-area">
-   <div id="network-map" role="group" aria-label="BART station map. Select a station to see departures.">
-    <svg class="bf-tracks" viewBox="0 0 1000 930" preserveAspectRatio="none" aria-hidden="true"><g id="route-paths"></g><g id="stop-marks"></g><path class="bf-transfer-diamond" d="M790 44 L796 50 L790 56 L784 50 Z"/></svg>
+   <div class="bf-map-toolbar"><strong>Network map</strong><div><span id="map-zoom"></span><button type="button" id="zoom-out" aria-label="Zoom out">−</button><button type="button" id="zoom-fit">Fit</button><button type="button" id="zoom-in" aria-label="Zoom in">+</button></div></div>
+   <div id="map-viewport"><div id="map-sizer"><div id="network-map" role="group" aria-label="BART station map. Select a station to see departures.">
+    <svg class="bf-tracks" viewBox="0 0 1000 800" aria-hidden="true"><g id="bay-shape"></g><g id="route-paths"></g><g id="stop-marks"></g><path class="bf-transfer-diamond" d="M670 74 L676 80 L670 86 L664 80 Z"/></svg>
     <div class="bf-transfer-caption">Transfer platform</div><div id="station-buttons"></div>
     <div class="bf-region bf-sf">SAN FRANCISCO</div><div class="bf-region bf-east">EAST BAY</div><div class="bf-region bf-peninsula">PENINSULA</div><div class="bf-region bf-south">SAN JOSÉ</div><div class="bf-bay" aria-hidden="true">San Francisco Bay</div>
     <div class="bf-key" aria-label="Schematic route legend"><strong>Routes</strong><div><b class="bf-route-red">R</b> Red</div><div><b class="bf-route-orange">O</b> Orange</div><div><b class="bf-route-yellow">Y</b> Yellow</div><div><b class="bf-route-green">G</b> Green</div><div><b class="bf-route-blue">B</b> Blue</div><div><b class="bf-route-airport">A</b> OAK connector</div></div>
     <div class="bf-mobile-terminal bf-terminal-richmond">Richmond</div><div class="bf-mobile-terminal bf-terminal-antioch">Antioch</div><div class="bf-mobile-terminal bf-terminal-airports">Millbrae / SFO</div><div class="bf-mobile-terminal bf-terminal-dublin">Dublin</div><div class="bf-mobile-terminal bf-terminal-berryessa">Berryessa</div>
-   </div>
+   </div></div></div>
   </main>
   <details class="bf-station-index"><summary>All 50 station times</summary><div id="station-list"></div></details>
   <footer><span>Original schematic · not to scale · independent project</span><span>Scheduled times, no live predictions · <a href="https://www.bart.gov/schedules/developers/gtfs">Data: BART</a></span></footer>

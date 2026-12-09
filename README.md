@@ -6,7 +6,11 @@ to every other station after boarding that train.
 
 The original schematic follows the familiar network layout and includes all
 50 stations, the six route colors, and the Pittsburg transfer platform.
-The mobile view provides a station picker and a complete station index.
+The map follows the reference's rounded bends, parallel tracks, branch
+positions, and schematic Bay shoreline. Station labels stay visible in
+narrow panels. Use **+** and **−** to zoom, scroll the enlarged map to pan,
+and select **Fit** to see the whole network. The mobile view also provides
+a station picker and a complete station index.
 
 ## Run locally
 

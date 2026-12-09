@@ -3,7 +3,6 @@ export function createMap(snapshot, network, onSelect) {
   const root = document.getElementById('app');
   const map = document.getElementById('network-map');
   const names = new Map(snapshot.stations.map(station => [station.id, station.name]));
-  const positions = new Map(network.stations.map(station => [station[0], station]));
   const buttons = [];
   const marks = [];
   const picker = document.getElementById('station-picker');
@@ -11,26 +10,30 @@ export function createMap(snapshot, network, onSelect) {
   const trackRoot = document.getElementById('route-paths');
 
   for (const route of network.routes) {
-    const points = route.stops.map(id => [positions.get(id)[1] + route.offset, positions.get(id)[2]]);
-    if (route.id === 'blue') points.splice(3, 0, [700, 590]);
-    trackRoot.append(svgElement('polyline', {
-      points: points.map(point => point.join(',')).join(' '),
+    trackRoot.append(svgElement('path', {d: route.path, class: 'bf-track-outline'}));
+    trackRoot.append(svgElement('path', {
+      d: route.path,
       class: 'bf-track', stroke: `var(--bf-${route.id})`,
     }));
   }
-  for (const [id, x, y, side] of network.stations) {
+  for (const path of network.water) {
+    document.getElementById('bay-shape').append(svgElement('path', {d: path, class: 'bf-water'}));
+  }
+  for (const [id, x, y, side, options = {}] of network.stations) {
     const transfer = transferStations.has(id);
-    const mark = svgElement(transfer ? 'rect' : 'circle', transfer ?
-      {x: x - 12, y: y - 4, width: 24, height: 8, rx: 4, class: 'bf-stop'} :
-      {cx: x, cy: y, r: 4, class: 'bf-stop'});
+    const mark = svgElement('g', {class: 'bf-stop'});
+    if (transfer) {
+      mark.append(svgElement('rect', {x: x - 16, y: y - 4, width: 32, height: 8, rx: 4}));
+    } else {
+      mark.append(svgElement('circle', {cx: x, cy: y, r: 3.5}));
+    }
     mark.addEventListener('click', () => onSelect(id));
     document.getElementById('stop-marks').append(mark);
     marks.push({id, mark});
     const button = stationButton(id, names.get(id), `bf-station bf-${side}`);
-    button.style.left = x / 10 + '%';
-    button.style.top = y / 9.3 + '%';
-    if (side === 'above') button.style.maxWidth = (id === 'NCON' ? 100 : 92) + 'px';
-    if (side === 'below') button.style.maxWidth = (id === 'BERY' ? 200 : 120) + 'px';
+    button.style.left = (x + (options.dx ?? 0)) / network.width * 100 + '%';
+    button.style.top = (y + (options.dy ?? 0)) / network.height * 100 + '%';
+    button.style.maxWidth = (options.width ?? (side === 'above' ? 90 : side === 'below' ? 120 : side === 'left' ? x - 20 : network.width - x - 20)) + 'px';
     document.getElementById('station-buttons').append(button);
   }
   for (const station of [...snapshot.stations].sort((a, b) => a.name.localeCompare(b.name))) {
@@ -40,8 +43,7 @@ export function createMap(snapshot, network, onSelect) {
   }
   picker.disabled = false;
   picker.addEventListener('change', () => onSelect(picker.value));
-  const observer = new ResizeObserver(fitLabels);
-  observer.observe(map);
+  configureZoom(map, network);
 
   return {
     update(origin, times) {
@@ -59,7 +61,6 @@ export function createMap(snapshot, network, onSelect) {
       }
       for (const {id, mark} of marks) mark.classList.toggle('bf-selected', id === origin);
       root.dataset.origin = origin;
-      fitLabels();
     },
   };
 
@@ -74,16 +75,31 @@ export function createMap(snapshot, network, onSelect) {
     return button;
   }
 
-  function fitLabels() {
-    const width = map.clientWidth;
-    for (const {id, button} of buttons) {
-      if (!button.classList.contains('bf-station')) continue;
-      const [, x, , side] = positions.get(id);
-      if (side === 'left') button.style.maxWidth = Math.max(60, x / 1000 * width - 18) + 'px';
-      if (side === 'right') button.style.maxWidth = Math.max(60, width - x / 1000 * width - 18) + 'px';
-      if (side === 'above') button.style.maxWidth = Math.min(id === 'NCON' ? 100 : 92, width * 0.085) + 'px';
-    }
+}
+
+function configureZoom(map, network) {
+  const viewport = document.getElementById('map-viewport');
+  const sizer = document.getElementById('map-sizer');
+  const readout = document.getElementById('map-zoom');
+  let zoom = 1;
+  map.style.width = network.width + 'px';
+  map.style.height = network.height + 'px';
+  function resize() {
+    const fit = viewport.clientWidth / network.width;
+    const scale = fit * zoom;
+    map.style.transform = `scale(${scale})`;
+    sizer.style.width = network.width * scale + 'px';
+    sizer.style.height = network.height * scale + 'px';
+    viewport.style.height = network.height * fit + 'px';
+    readout.textContent = Math.round(scale * 100) + '%';
+    document.getElementById('zoom-out').disabled = zoom <= 1;
+    document.getElementById('zoom-in').disabled = zoom >= 4;
   }
+  document.getElementById('zoom-in').onclick = () => { zoom = Math.min(4, zoom * 1.35); resize(); };
+  document.getElementById('zoom-out').onclick = () => { zoom = Math.max(1, zoom / 1.35); resize(); };
+  document.getElementById('zoom-fit').onclick = () => { zoom = 1; resize(); viewport.scrollTo(0, 0); };
+  new ResizeObserver(resize).observe(viewport);
+  resize();
 }
 
 function svgElement(tag, attributes) {

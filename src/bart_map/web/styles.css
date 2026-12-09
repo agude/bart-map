@@ -1,3 +1,4 @@
+/* Full-network map geometry and zoomable canvas. */
 #app {
   color-scheme:light dark;
   --bf-bg:light-dark(#ffffff,#171c21);
@@ -461,7 +462,10 @@ body {
   font-size:19px;
   font-weight:600;
 }
-#app .bf-train strong { min-width:0; overflow-wrap:anywhere; }
+#app .bf-train strong {
+  min-width:0;
+  overflow-wrap:anywhere;
+}
 #app .bf-time-controls {
   display:flex;
   align-items:end;
@@ -539,4 +543,137 @@ body {
   #app #message {
     margin:12px 18px 0;
   }
+}
+#app .bf-map-area {
+  padding:0;
+}
+#app .bf-map-toolbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 20px;
+  border-bottom:1px solid var(--bf-rule);
+}
+#app .bf-map-toolbar>div {
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+#app .bf-map-toolbar button {
+  min-width:38px;
+  min-height:36px;
+  font:inherit;
+  border:1px solid var(--bf-rule);
+  border-radius:4px;
+  background:var(--bf-bg);
+  color:var(--bf-fg);
+}
+#app .bf-map-toolbar button:disabled {
+  opacity:.4;
+  cursor:default;
+}
+#app #map-zoom {
+  color:var(--bf-muted);
+  font-size:12px;
+  min-width:42px;
+  text-align:center;
+  font-variant-numeric:tabular-nums;
+}
+#app #map-viewport {
+  width:100%;
+  overflow:auto;
+  overscroll-behavior:contain;
+}
+#app #map-sizer {
+  position:relative;
+}
+#app #network-map {
+  position:absolute;
+  left:0;
+  top:0;
+  aspect-ratio:auto;
+  transform-origin:top left;
+}
+#app .bf-station {
+  display:flex;
+  font-size:12px;
+  min-height:18px;
+  padding:1px 3px;
+}
+#app .bf-station .bf-time {
+  padding:1px 4px;
+}
+#app .bf-region {
+  display:block;
+  font-size:19px;
+  font-weight:700;
+}
+#app .bf-key {
+  display:grid;
+  left:73%;
+  top:24%;
+  font-size:12px;
+}
+#app .bf-transfer-caption {
+  display:block;
+  left:63%;
+  top:12%;
+  font-size:10px;
+}
+#app .bf-sf {
+  left:5%;
+  top:38%;
+}
+#app .bf-east {
+  left:56%;
+  top:27%;
+}
+#app .bf-peninsula {
+  left:27%;
+  top:93%;
+}
+#app .bf-south {
+  left:55%;
+  top:93%;
+}
+#app .bf-bay {
+  display:none;
+}
+#app .bf-mobile-terminal {
+  display:none;
+}
+#app .bf-water {
+  fill:var(--bf-bay);
+  stroke:light-dark(#c6e3f4,#294b61);
+  stroke-width:1.5;
+}
+#app .bf-track-outline {
+  fill:none;
+  stroke:light-dark(#60686b,#0b1115);
+  stroke-width:7;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+#app .bf-track {
+  stroke-width:5;
+}
+#app .bf-stop {
+  stroke-width:1.4;
+}
+#app .bf-stop.bf-selected {
+  filter:drop-shadow(0 0 3px var(--bf-active));
+}
+#app .bf-station.bf-left {
+  transform:translate(calc(-100% - 19px),-50%);
+}
+#app .bf-station.bf-right {
+  transform:translate(19px,-50%);
+}
+#app .bf-station.bf-above {
+  flex-direction:column-reverse;
+  gap:4px;
+}
+#app .bf-station.bf-below {
+  flex-direction:row;
+  gap:4px;
 }
